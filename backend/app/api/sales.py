@@ -3,8 +3,11 @@ from sqlalchemy.orm import Session
 
 from app.database.dependencies import get_db
 from app.schemas.sale_schema import SaleCreate, SaleResponse
-from app.services.sale_service import (create_sale,get_all_sales,get_sale_by_id,get_invoice)
+from app.services.sale_service import (create_sale,get_all_sales,get_sale_by_id,get_invoice,get_invoice)
 from app.schemas.invoice_schema import InvoiceResponse
+from fastapi.responses import FileResponse
+
+from app.services.pdf_service import generate_invoice_pdf
 
 router = APIRouter(
     prefix="/sales",
@@ -59,3 +62,26 @@ def invoice(
         )
 
     return invoice
+@router.get("/invoice/{sale_id}/pdf")
+def download_invoice(
+    sale_id: int,
+    db: Session = Depends(get_db)
+):
+
+    invoice = get_invoice(db, sale_id)
+
+    if invoice is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Sale not found."
+        )
+
+    filename = f"invoice_{sale_id}.pdf"
+
+    generate_invoice_pdf(invoice, filename)
+
+    return FileResponse(
+        path=filename,
+        filename=filename,
+        media_type="application/pdf"
+    )

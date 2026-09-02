@@ -5,6 +5,7 @@ from app.models.sale import Sale
 from app.models.sale_item import SaleItem
 from app.models.customer import Customer
 from app.models.product import Product
+from sqlalchemy import func
 
 
 def get_dashboard_summary(db: Session):
@@ -72,6 +73,46 @@ def get_top_customers(db: Session):
             "email": row.email,
             "total_spent": row.total_spent,
             "orders": row.orders,
+        }
+        for row in results
+    ]
+def get_low_stock_products(db: Session):
+
+    products = (
+        db.query(Product)
+        .filter(Product.stock < 5)
+        .all()
+    )
+
+    return [
+        {
+            "product": product.name,
+            "stock": product.stock
+        }
+        for product in products
+    ]
+
+from sqlalchemy import func
+
+
+def get_monthly_sales(db: Session):
+
+    month = func.date_trunc("month", Sale.sale_date)
+
+    results = (
+        db.query(
+            month.label("month"),
+            func.sum(Sale.total_amount).label("revenue")
+        )
+        .group_by(month)
+        .order_by(month)
+        .all()
+    )
+
+    return [
+        {
+            "month": row.month.strftime("%Y-%m"),
+            "revenue": row.revenue
         }
         for row in results
     ]

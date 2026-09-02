@@ -3,10 +3,10 @@ from sqlalchemy.orm import Session
 
 from app.database.dependencies import get_db
 from app.schemas.dashboard_schema import DashboardSummary
-from app.services.dashboard_service import (get_dashboard_summary,get_top_products,get_top_customers)
+from app.services.dashboard_service import (get_dashboard_summary,get_top_products,get_top_customers,get_low_stock_products,get_monthly_sales)
 from app.schemas.dashboard_schema import (
     DashboardSummary,
-    TopProduct,TopCustomer
+    TopProduct,TopCustomer,LowStockProduct,MonthlySales
 )
 
 
@@ -31,3 +31,14 @@ def top_customers(
     db: Session = Depends(get_db)
 ):
     return get_top_customers(db)
+@router.get("/low-stock", response_model=list[LowStockProduct])
+def low_stock(
+    db: Session = Depends(get_db)
+):
+    return get_low_stock_products(db)
+
+@router.get("/monthly-sales", response_model=list[MonthlySales])
+def monthly_sales(
+    db: Session = Depends(get_db)
+):
+    return get_monthly_sales(db)

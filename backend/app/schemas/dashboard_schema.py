@@ -15,3 +15,9 @@ class TopCustomer(BaseModel):
     email: str
     total_spent: float
     orders: int
+class LowStockProduct(BaseModel):
+    product: str
+    stock: int
+class MonthlySales(BaseModel):
+    month: str
+    revenue: float
